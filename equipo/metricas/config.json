@@ -1,0 +1,9 @@
+{
+  "precio_por_millon_tokens": null,
+  "umbrales": {
+    "bloqueos_por_agente": 5,
+    "calificacion_minima": 3,
+    "devoluciones_abiertas_por_agente": 2,
+    "caida_eval_puntos": 10
+  }
+}

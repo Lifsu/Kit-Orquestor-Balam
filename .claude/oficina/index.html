@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La Oficina - equipo de agentes</title>
+<style>
+:root{--fondo:#f4f3ef;--superficie:#ffffff;--texto:#1f1e1c;--suave:#6b6a66;--borde:rgba(0,0,0,.1);--acento:#D85A30;--ok:#1D9E75;--espera:#EF9F27;--mal:#E24B4A;--dormido:#878787}
+@media (prefers-color-scheme:dark){:root{--fondo:#1a1a19;--superficie:#232322;--texto:#ecebe7;--suave:#a3a29d;--borde:rgba(255,255,255,.1)}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fondo);color:var(--texto);font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;font-size:14px;line-height:1.5}
+header{display:flex;align-items:center;gap:12px;padding:14px 20px;border-bottom:1px solid var(--borde);background:var(--superficie)}
+header h1{font-size:18px;font-weight:500;margin:0}
+.proyecto{color:var(--suave)}
+.pildora{margin-left:auto;font-size:12px;padding:3px 10px;border-radius:999px;border:1px solid var(--borde);color:var(--suave)}
+.pildora.vivo{color:var(--ok);border-color:var(--ok)}
+.pildora.caido{color:var(--mal);border-color:var(--mal)}
+#pausa{display:none;background:var(--mal);color:#fff;padding:8px 20px;font-weight:500}
+#pausa.activa{display:block}
+.metricas{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;padding:14px 20px}
+.metrica{background:var(--superficie);border:1px solid var(--borde);border-radius:10px;padding:10px 14px}
+.metrica .etiqueta{font-size:12px;color:var(--suave)}
+.metrica .valor{font-size:22px;font-weight:500}
+.cuerpo{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:14px;padding:0 20px 14px}
+@media (max-width:980px){.cuerpo{grid-template-columns:minmax(0,1fr)}}
+.lienzo{position:relative;background:var(--superficie);border:1px solid var(--borde);border-radius:12px;padding:10px}
+canvas{display:block;width:100%;image-rendering:pixelated}
+#tip{position:absolute;display:none;pointer-events:none;background:var(--superficie);border:1px solid var(--borde);border-radius:8px;padding:10px 12px;font-size:12px;width:250px;box-shadow:0 6px 20px rgba(0,0,0,.15);z-index:2}
+.leyenda{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--suave);padding:8px 4px 0}
+.punto{display:inline-block;width:10px;height:10px;margin-right:5px;vertical-align:-1px}
+aside{background:var(--superficie);border:1px solid var(--borde);border-radius:12px;padding:14px;max-height:calc(100vh - 230px);overflow:auto}
+aside h2,.panel h2{font-size:15px;font-weight:500;margin:0 0 8px}
+.fila{display:flex;justify-content:space-between;gap:10px;padding:4px 0;border-bottom:1px solid var(--borde);font-size:13px}
+.fila span:first-child{color:var(--suave)}
+.estado{display:inline-block;padding:1px 8px;border-radius:999px;font-size:12px;color:#fff}
+.inferior{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px;padding:0 20px 24px}
+.panel{background:var(--superficie);border:1px solid var(--borde);border-radius:12px;padding:14px;max-height:340px;overflow:auto}
+.evento{font-size:12px;padding:5px 0;border-bottom:1px solid var(--borde);display:grid;grid-template-columns:64px 150px minmax(0,1fr);gap:8px}
+.evento .hora{color:var(--suave);font-variant-numeric:tabular-nums}
+.evento .quien{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.evento .que{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--suave)}
+.vacio{color:var(--suave);font-size:13px}
+.alerta{font-size:13px;padding:6px 0;border-bottom:1px solid var(--borde)}
+.alerta code{font-size:12px}
+</style>
+</head>
+<body>
+<header>
+<h1>La Oficina</h1>
+<span class="proyecto" id="proyecto"></span>
+<span class="pildora" id="conexion">Conectando</span>
+</header>
+<div id="pausa">El equipo está en PAUSA (apagado de emergencia). Los agentes solo pueden leer; Seguridad puede investigar. Para reanudar: python .claude/hooks/guardian.py --reanudar</div>
+<section class="metricas">
+<div class="metrica"><div class="etiqueta">Trabajando ahora</div><div class="valor" id="m-trabajando">-</div></div>
+<div class="metrica"><div class="etiqueta">Esperan por ti</div><div class="valor" id="m-esperan">-</div></div>
+<div class="metrica"><div class="etiqueta">Casos abiertos</div><div class="valor" id="m-abiertos">-</div></div>
+<div class="metrica"><div class="etiqueta">Alertas</div><div class="valor" id="m-alertas">-</div></div>
+<div class="metrica"><div class="etiqueta">Tokens (7 días)</div><div class="valor" id="m-tokens">-</div></div>
+</section>
+<section class="cuerpo">
+<div class="lienzo" id="lienzo">
+<canvas id="oficina"></canvas>
+<div id="tip"></div>
+<div class="leyenda">
+<span><span class="punto" style="background:#1D9E75"></span>Trabajando</span>
+<span><span class="punto" style="background:#EF9F27"></span>Espera tu aprobación</span>
+<span><span class="punto" style="background:#878787"></span>Dormido</span>
+<span><span class="punto" style="background:#E24B4A"></span>Bloqueado</span>
+<span><span class="punto" style="background:#B3B3B3"></span>Sin configurar</span>
+</div>
+</div>
+<aside id="detalle"><h2>Detalle</h2><p class="vacio">Pasa el cursor sobre una mascota para ver un resumen. Haz clic para ver todo su detalle aquí.</p></aside>
+</section>
+<section class="inferior">
+<div class="panel"><h2>Esperan por ti</h2><div id="esperan"></div></div>
+<div class="panel"><h2>Alertas del feedback loop</h2><div id="alertas"></div></div>
+<div class="panel"><h2>Actividad reciente</h2><div id="actividad"></div></div>
+</section>
+<script src="/oficina.js"></script>
+</body>
+</html>

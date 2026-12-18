@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "puerto": 8765,
+  "departamentos": {
+    "direccion": { "nombre": "Dirección", "color": "#D85A30", "oscuro": "#993C1D", "piso": "#FAECE7" },
+    "arquitectura": { "color": "#1D9E75", "oscuro": "#0F6E56", "piso": "#E1F5EE" },
+    "desarrollo": { "color": "#378ADD", "oscuro": "#185FA5", "piso": "#E6F1FB" },
+    "bugs": { "color": "#639922", "oscuro": "#3B6D11", "piso": "#EAF3DE" },
+    "normas": { "color": "#7F77DD", "oscuro": "#534AB7", "piso": "#EEEDFE" },
+    "mejora": { "color": "#D4537E", "oscuro": "#993556", "piso": "#FBEAF0" },
+    "seguridad": { "color": "#E24B4A", "oscuro": "#A32D2D", "piso": "#FCEBEB" }
+  },
+  "accesorios": {
+    "orquestador": "corona",
+    "arq-cartografo": "mapa",
+    "arq-arquitecto": "casco",
+    "des-analista": "lentes",
+    "des-probador": "tablilla",
+    "des-programador": "audifonos",
+    "des-revisor": "sello",
+    "bugs-vigia": "binoculares",
+    "bugs-clasificador": "etiqueta",
+    "bugs-reproductor": "matraz",
+    "bugs-diagnosticador": "lupa",
+    "bugs-desarrollador": "llave",
+    "bugs-revisor": "sello",
+    "nor-legislador": "mazo",
+    "nor-inspector": "gorra",
+    "mc-analista": "lentes",
+    "mc-evaluador": "medalla",
+    "mc-editor": "lapiz",
+    "seg-guardian": "escudo",
+    "seg-auditor": "linterna"
+  },
+  "paleta_libre": [
+    { "color": "#BA7517", "oscuro": "#854F0B", "piso": "#FAEEDA" },
+    { "color": "#1797A8", "oscuro": "#0E6672", "piso": "#E0F3F5" },
+    { "color": "#9B3FB5", "oscuro": "#6B2780", "piso": "#F4E6F8" },
+    { "color": "#7A5230", "oscuro": "#52361F", "piso": "#F2EBE4" },
+    { "color": "#5B6B7A", "oscuro": "#3D4853", "piso": "#ECEFF2" },
+    { "color": "#2F3E8F", "oscuro": "#1E2961", "piso": "#E6E9F5" }
+  ],
+  "catalogo_accesorios": [
+    "corona", "casco", "gorra", "audifonos", "lentes", "binoculares", "lupa", "llave", "mazo", "lapiz",
+    "matraz", "tablilla", "mapa", "etiqueta", "medalla", "sello", "escudo", "linterna", "libro", "megafono",
+    "brujula", "reloj", "cohete", "paleta", "taza", "bandera"
+  ]
+}

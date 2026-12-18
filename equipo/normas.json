@@ -1,0 +1,125 @@
+{
+  "version": 1,
+  "excluir_global": [
+    ".git/**",
+    "**/node_modules/**",
+    "**/vendor/**",
+    "**/dist/**",
+    "**/build/**",
+    "**/.venv/**",
+    "**/venv/**",
+    "**/__pycache__/**",
+    "**/*.min.js",
+    "**/*.min.css",
+    "**/*.lock",
+    "**/package-lock.json",
+    "**/*.map"
+  ],
+  "reglas": [
+    {
+      "id": "N-001",
+      "nombre": "Cero emojis",
+      "activa": true,
+      "tipo": "emoji",
+      "aplica_a": [
+        "*"
+      ],
+      "excluir": []
+    },
+    {
+      "id": "N-002",
+      "nombre": "Cero comentarios",
+      "activa": true,
+      "tipo": "comentarios",
+      "aplica_a": [
+        "*.py",
+        "*.rb",
+        "*.sh",
+        "*.bash",
+        "*.ps1",
+        "*.pl",
+        "*.r",
+        "*.js",
+        "*.mjs",
+        "*.cjs",
+        "*.jsx",
+        "*.ts",
+        "*.tsx",
+        "*.java",
+        "*.kt",
+        "*.swift",
+        "*.dart",
+        "*.go",
+        "*.rs",
+        "*.c",
+        "*.h",
+        "*.cpp",
+        "*.hpp",
+        "*.cs",
+        "*.php",
+        "*.css",
+        "*.scss",
+        "*.less",
+        "*.html",
+        "*.htm",
+        "*.vue",
+        "*.svelte"
+      ],
+      "excluir": [
+        ".claude/**",
+        "equipo/**"
+      ],
+      "permitir": [
+        "^\\s*#!",
+        "coding[:=]",
+        "eslint-",
+        "prettier-ignore",
+        "@ts-",
+        "noqa",
+        "type:\\s*ignore",
+        "pragma",
+        "pylint:",
+        "istanbul ignore",
+        "c8 ignore",
+        "#\\s*region",
+        "#\\s*endregion",
+        "^\\s*///\\s*<reference",
+        "webpackChunkName"
+      ],
+      "docstrings": true
+    },
+    {
+      "id": "N-003",
+      "nombre": "Frameworks y librerias prohibidos",
+      "activa": true,
+      "tipo": "dependencia",
+      "paquetes": [
+        "react",
+        "react-dom",
+        "next",
+        "react-native"
+      ],
+      "excluir": []
+    },
+    {
+      "id": "N-004",
+      "nombre": "Lenguajes prohibidos",
+      "activa": true,
+      "tipo": "extension",
+      "extensiones": [],
+      "excluir": []
+    },
+    {
+      "id": "N-900",
+      "nombre": "Ejemplo de texto prohibido (desactivada)",
+      "activa": false,
+      "tipo": "patron",
+      "patron": "console\\.log\\(",
+      "aplica_a": [
+        "*.js",
+        "*.ts"
+      ],
+      "excluir": []
+    }
+  ]
+}

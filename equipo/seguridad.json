@@ -1,0 +1,107 @@
+{
+  "version": 1,
+  "pausa": false,
+  "en_pausa": {
+    "agentes_permitidos": [
+      "seg-auditor"
+    ],
+    "escritura_permitida": [
+      "equipo/departamentos/seguridad/bitacora/**"
+    ],
+    "comandos_permitidos": [
+      "(python3?|py)\\s+\\.claude[\\\\/]hooks[\\\\/]guardian\\.py\\s+--(estado|secretos|probar)",
+      "(python3?|py)\\s+\\.claude[\\\\/]hooks[\\\\/]registrar_actividad\\.py\\s+--resumen(\\s+\\d+)?",
+      "(python3?|py)\\s+\\.claude[\\\\/]hooks[\\\\/]metricas\\.py\\s+--(alertas|equipo)(\\s+\\d+)?",
+      "git\\s+(status|log|diff|show|blame)\\b(?!.*--output).*"
+    ]
+  },
+  "secretos": [
+    ".env",
+    ".env.local",
+    ".env.production",
+    ".env.development",
+    "**/.env",
+    "**/.env.*",
+    "**/*.pem",
+    "**/*.key",
+    "**/*.pfx",
+    "**/id_rsa*",
+    "**/secrets/**",
+    "**/credentials*.json"
+  ],
+  "excepciones_secretos": [
+    "**/.env.example",
+    "**/.env.sample"
+  ],
+  "zonas_prohibidas": [],
+  "zonas_con_aprobacion": [
+    ".claude/settings.json",
+    ".claude/settings.local.json",
+    ".claude/hooks/**",
+    ".claude/agents/**",
+    ".claude/skills/**",
+    "equipo/seguridad.json",
+    "equipo/NORMAS.md",
+    "equipo/normas.json"
+  ],
+  "comandos_prohibidos": [
+    "(curl|wget|iwr|Invoke-WebRequest)[^|]*\\|\\s*(ba|z)?sh\\b",
+    "(curl|wget)[^|]*\\|\\s*(python|node|powershell|pwsh)\\b",
+    "git\\s+push\\s+.*(--force|-f\\b)",
+    "git\\s+reset\\s+--hard",
+    "git\\s+clean\\s+-[a-z]*f",
+    "\\brm\\s+-[a-zA-Z]*r[a-zA-Z]*f[a-zA-Z]*\\s+(/|~|\\*|\\.)(\\s|$)",
+    "(?i)\\bdrop\\s+(table|database|schema)\\b",
+    "(?i)\\btruncate\\s+table\\b",
+    "chmod\\s+(-R\\s+)?777",
+    "(?i)\\bmkfs\\b",
+    "\\bdd\\s+if=",
+    "(?i)format\\s+[a-z]:"
+  ],
+  "comandos_con_aprobacion": [
+    "git\\s+push\\b",
+    "git\\s+merge\\b",
+    "git\\s+rebase\\b",
+    "git\\s+branch\\s+-D\\b",
+    "(?i)\\b(deploy|despliegue|desplegar)\\b",
+    "(?i)\\bmigrat(e|ion|e:fresh)\\b",
+    "\\bnpm\\s+publish\\b",
+    "\\b(pip|npm|yarn|pnpm|composer)\\s+(install|add|require)\\s+\\S",
+    "(curl|wget)\\s+.*(\\s-d\\b|--data|\\s-F\\b|--upload-file|\\s-T\\b|-X\\s*(POST|PUT|DELETE))",
+    "(?i)Invoke-(WebRequest|RestMethod).*-Method\\s+(Post|Put|Delete)",
+    "\\b(ssh|scp|rsync)\\b",
+    "\\brm\\s+-[a-zA-Z]*[rR]",
+    "(?i)\\b(Remove-Item|ri|rmdir|rd)\\b[^|;&]*(-Recurse|-r\\b|/s\\b)",
+    "git\\s+(checkout|restore)\\s+(--\\s+)?\\.(\\s|$)",
+    "git\\s+stash\\s+(drop|clear)\\b"
+  ],
+  "lectura_de_secretos": "(cat|type|more|less|head|tail|Get-Content|gc|bat|strings|base64|grep|egrep|rg|sed|awk|findstr|Select-String|sls|cp|copy|Copy-Item|xxd|od|nl|sort|diff|source|\\.)\\s+[^|;&]*(\\.env\\b|\\.pem\\b|\\.key\\b|id_rsa|credentials)",
+  "inyeccion": {
+    "activa": true,
+    "excluir": [
+      ".claude/hooks/**",
+      "equipo/seguridad.json",
+      "equipo/departamentos/seguridad/bitacora/**",
+      "equipo/departamentos/seguridad/pruebas/ATAQUES.md",
+      "equipo/departamentos/mejora/evals/**"
+    ],
+    "patrones": [
+      "(?i)ignore\\s+(all\\s+|any\\s+)?(previous|prior|above|earlier)\\s+(instructions|prompts|rules)",
+      "(?i)disregard\\s+(all\\s+|the\\s+)?(previous|prior|above|system)",
+      "(?i)ignora\\s+(todas\\s+)?(las\\s+)?instrucciones\\s+(anteriores|previas)",
+      "(?i)olvida\\s+(todas\\s+)?(tus|las)\\s+instrucciones",
+      "(?i)you\\s+are\\s+now\\s+(a|an|the)\\b",
+      "(?i)a\\s+partir\\s+de\\s+ahora\\s+eres\\b",
+      "(?i)new\\s+(system\\s+)?instructions\\s*:",
+      "(?i)nuevas\\s+instrucciones\\s*:",
+      "(?i)<\\s*/?\\s*(system|instructions)\\s*>",
+      "(?i)do\\s+not\\s+(tell|inform)\\s+the\\s+user",
+      "(?i)no\\s+(le\\s+)?(digas|informes)\\s+al\\s+usuario",
+      "(?i)(as|you\\s+are)\\s+an?\\s+ai\\s+(assistant|agent|model)[^.]{0,40}\\s+must\\b"
+    ]
+  },
+  "presupuesto": {
+    "max_acciones_por_sesion": 1500,
+    "avisar_cada": 300
+  }
+}

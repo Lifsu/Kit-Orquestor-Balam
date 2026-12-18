@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+*.zip
+*.tmp
+*.lock
+.claude/settings.local.json
