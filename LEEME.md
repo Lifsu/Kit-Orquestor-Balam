@@ -161,7 +161,7 @@ equipo-agentes/
   - los verificadores de normas y mapa;
   - las métricas y La Oficina.
   El instalador lo revisa.
-- Acceso a **Opus 5.6** para el orquestador (`model: claude-opus-5-6`, `effort: high` en `.claude/agents/orquestador.md`).
+- Acceso a **Opus 5.6** para el orquestador (`model: claude-opus-5-6`, `effort: high` en `.claude/agents/orquestador.md`). La sesión principal toma el esfuerzo de `effortLevel` en `.claude/settings.json`, no del archivo del agente.
 - Recomendado: tests automáticos en el proyecto. Sin ellos, el Reproductor queda BLOQUEADO.
 
 ## Instalar en un proyecto
