@@ -27,7 +27,7 @@
 ├── skills/        los procedimientos (comandos) de cada departamento y los generales
 ├── hooks/         guardian.py (seguridad antes de actuar), registrar_actividad.py (observabilidad),
 │                  verificar_normas.py (normas), verificar_mapa.py (mapa), metricas.py (tablero y alertas)
-├── oficina/       La Oficina: interfaz visual en vivo (servidor local + página)
+├── oficina/       La Oficina: interfaz visual en vivo y chat con el orquestador (servidor local + página)
 └── settings.json  arranca la sesión como orquestador + permisos + hooks
 equipo/
 ├── ORGANIGRAMA.md este archivo: departamentos, enrutamiento y reglas para todos
@@ -94,7 +94,7 @@ Un departamento nuevo agrega aquí su prefijo y reutiliza estos nombres de estad
 | "Que ningún agente toque X", "nunca ejecuten Y", un límite o presupuesto | Seguridad | `/seg-politica` |
 | Un agente hizo algo peligroso o inesperado; una alerta de inyección | Seguridad | `/seg-incidente` |
 | ¿Estamos seguros? Revisión de secretos, bloqueos y alertas | Seguridad | `/seg-auditar` |
-| Ver al equipo trabajando | General | `/oficina` |
+| Ver al equipo trabajando o hablarle desde la interfaz | General | `/oficina` |
 | ¿Cómo va el equipo? ¿Qué espera por mí? | General | `/estado-equipo` |
 | Configurar o actualizar el equipo en el proyecto | General | `/iniciar-equipo` |
 | Una nueva área de trabajo recurrente | General | `/nuevo-departamento` |

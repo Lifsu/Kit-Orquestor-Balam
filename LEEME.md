@@ -91,6 +91,9 @@ Además mantiene **evals permanentes**: casos de prueba por agente, una suite de
   - Se ve quién está trabajando, quién espera tu aprobación, quién duerme y quién está bloqueado.
   - Al pasar el cursor ves un resumen; al hacer clic, su caso, su última acción, sus métricas y su actividad.
   - Se arma sola con las carpetas: un departamento o rol nuevo aparece sin tocar la interfaz.
+  - Tiene un **chat con el orquestador**: le escribes ahí, ves su respuesta en vivo y contestas sus permisos y preguntas.
+    Cada conversación es una sesión normal de Claude Code: también puedes seguirla con `claude --resume`.
+  - Con `/?demo=1` al final de la dirección muestra al equipo trabajando con datos inventados, útil para una presentación.
 
 ## Cómo funciona en 30 segundos
 1. **Instalas** el kit en un proyecto.
@@ -111,7 +114,7 @@ equipo-agentes/
 │   ├── agents/               orquestador + 19 agentes (arq 2, des 4, bugs 6, nor 2, mc 3, seg 2)
 │   ├── skills/               procedimientos (comandos), ver tabla abajo
 │   ├── hooks/                guardian.py, registrar_actividad.py, verificar_normas.py, verificar_mapa.py, metricas.py
-│   └── oficina/              servidor.py, index.html, oficina.js (La Oficina)
+│   └── oficina/              La Oficina: servidor.py, chat.py y la página (escena, paneles y chat)
 └── equipo/
     ├── ORGANIGRAMA.md        departamentos, enrutamiento, flujos y reglas
     ├── PROYECTO.md           ficha común del proyecto
@@ -227,7 +230,12 @@ Claude Code lo permite, pero así el orquestador ve y controla todo el flujo, y 
 Es un falso positivo. Se ajusta la regla con aprobación: en Seguridad con `/seg-politica` y en Normas con `/nor-agregar`.
 
 **¿La Oficina sube datos a internet?**
-No. Solo escucha en `127.0.0.1`, solo lee archivos del proyecto y no tiene ninguna acción que cambie algo.
+La Oficina no: solo escucha en `127.0.0.1`. La escena y los paneles solo leen archivos del proyecto.
+El chat abre una sesión de Claude Code en tu computadora, así que lo que escribes ahí llega a Claude igual que en la terminal y consume tu plan.
+Si no lo quieres, pon `"activo": false` en el bloque `chat` de `equipo/oficina.json`.
+
+**¿Quién aprueba los permisos que pide el chat?**
+Solo tú, en la página. El chat usa los mismos permisos y el mismo guardián que la terminal, y el guardián bloquea los comandos con los que un agente intentaría contestarse a sí mismo.
 
 **¿El orquestador gasta mucho?**
 Usa Opus 5.6 con esfuerzo alto. Los demás agentes usan modelos y esfuerzos según su rol.

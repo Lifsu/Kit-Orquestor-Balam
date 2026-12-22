@@ -40,7 +40,9 @@
     ".claude/hooks/**",
     ".claude/agents/**",
     ".claude/skills/**",
+    ".claude/oficina/**",
     "equipo/seguridad.json",
+    "equipo/oficina.json",
     "equipo/NORMAS.md",
     "equipo/normas.json"
   ],

@@ -1,29 +1,41 @@
 import datetime
+import hmac
 import http.server
 import json
 import os
+import re
+import secrets
 import socketserver
 import sys
 import threading
+import urllib.parse
 import webbrowser
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
 RAIZ = os.path.abspath(os.environ.get("CLAUDE_PROJECT_DIR") or os.path.join(AQUI, "..", ".."))
 os.environ["CLAUDE_PROJECT_DIR"] = RAIZ
 sys.dont_write_bytecode = True
+sys.path.insert(0, AQUI)
 sys.path.insert(0, os.path.join(RAIZ, ".claude", "hooks"))
 
+import chat
 import metricas
 
 EQUIPO = os.path.join(RAIZ, "equipo")
 ACTIVIDAD = os.path.join(EQUIPO, "actividad")
 ARCHIVOS = {"/": ("index.html", "text/html; charset=utf-8"),
             "/index.html": ("index.html", "text/html; charset=utf-8"),
-            "/oficina.js": ("oficina.js", "application/javascript; charset=utf-8")}
+            "/estilos.css": ("estilos.css", "text/css; charset=utf-8")}
+MODULOS = re.compile(r"^/([a-z_]+\.js)$")
+CLAVE = secrets.token_urlsafe(32)
+LIMITE_CUERPO = 200000
+POLITICA = ("default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; "
+            "base-uri 'none'; form-action 'none'; frame-ancestors 'none'")
 HOSTS_PERMITIDOS = {"127.0.0.1", "localhost"}
 VIGENCIA_ACTIVO = datetime.timedelta(hours=2)
 VIGENCIA_ESPERA = datetime.timedelta(minutes=30)
 CACHE = {"momento": None, "metricas": None}
+CHAT = {"motor": None}
 
 
 def ahora():
@@ -40,7 +52,27 @@ def fecha(texto):
 def estilos():
     base = metricas.leer_json(os.path.join(EQUIPO, "oficina.json"), {})
     return {"departamentos": base.get("departamentos", {}), "accesorios": base.get("accesorios", {}),
-            "paleta_libre": base.get("paleta_libre", []), "catalogo": base.get("catalogo_accesorios", [])}
+            "paleta_libre": base.get("paleta_libre", []), "catalogo": base.get("catalogo_accesorios", []), "nombres": base.get("nombres", {})}
+
+
+def configuracion():
+    base = metricas.leer_json(os.path.join(EQUIPO, "oficina.json"), {})
+    return base if isinstance(base, dict) else {}
+
+
+def comandos():
+    lista = []
+    carpeta = os.path.join(RAIZ, ".claude", "skills")
+    for nombre in sorted(os.listdir(carpeta)) if os.path.isdir(carpeta) else []:
+        ruta = os.path.join(carpeta, nombre, "SKILL.md")
+        if not os.path.isfile(ruta) or not re.fullmatch(r"[A-Za-z0-9_-]+", nombre):
+            continue
+        with open(ruta, encoding="utf-8-sig", errors="replace") as archivo:
+            hallado = re.search(r"^description:\s*(.+)$", archivo.read(4000), re.M)
+        descripcion = hallado.group(1).strip() if hallado else ""
+        descripcion = re.sub(r"^Departamento de [^-]+ - ", "", descripcion)
+        lista.append({"nombre": nombre, "descripcion": descripcion[:1].upper() + descripcion[1:180]})
+    return lista
 
 
 def metricas_cacheadas():
@@ -126,8 +158,18 @@ def con_sueltos(equipo):
     return equipo
 
 
+def con_nombres(equipo, nombres):
+    for departamento in equipo["departamentos"]:
+        for rol in departamento["roles"]:
+            propio = nombres.get(rol["agente"]) if isinstance(nombres, dict) else None
+            if isinstance(propio, str) and propio.strip():
+                rol["rol"] = propio.strip()[:40]
+    return equipo
+
+
 def construir_estado():
-    equipo = con_sueltos(metricas.leer_equipo())
+    diseno = estilos()
+    equipo = con_nombres(con_sueltos(metricas.leer_equipo()), diseno.get("nombres"))
     eventos = metricas.leer_eventos(2)
     datos = metricas_cacheadas()
     pausado = os.path.exists(os.path.join(EQUIPO, "PAUSA")) or bool(metricas.leer_json(os.path.join(EQUIPO, "seguridad.json"), {}).get("pausa"))
@@ -137,7 +179,7 @@ def construir_estado():
         "proyecto": os.path.basename(RAIZ),
         "pausa": pausado,
         "equipo": {"departamentos": equipo["departamentos"], "sin_departamento": equipo["sin_departamento"]},
-        "estilos": estilos(),
+        "estilos": diseno,
         "estado": estado_agentes(equipo, eventos),
         "eventos": eventos[-80:],
         "casos": casos[:60],
@@ -152,6 +194,9 @@ def construir_estado():
 
 
 class Manejador(http.server.BaseHTTPRequestHandler):
+    protocol_version = "HTTP/1.1"
+    timeout = 60
+
     def log_message(self, formato, *args):
         return
 
@@ -162,33 +207,122 @@ class Manejador(http.server.BaseHTTPRequestHandler):
         self.send_header("Content-Length", str(len(datos)))
         self.send_header("Cache-Control", "no-store")
         self.send_header("X-Content-Type-Options", "nosniff")
-        self.send_header("Content-Security-Policy", "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:")
+        self.send_header("X-Frame-Options", "DENY")
+        self.send_header("Referrer-Policy", "no-referrer")
+        self.send_header("Cross-Origin-Resource-Policy", "same-origin")
+        self.send_header("Content-Security-Policy", POLITICA)
         self.end_headers()
         self.wfile.write(datos)
 
+    def responder_json(self, codigo, objeto):
+        self.responder(codigo, json.dumps(objeto, ensure_ascii=False), "application/json; charset=utf-8")
+
+    def rechazar(self, codigo, texto):
+        self.close_connection = True
+        self.responder_json(codigo, {"ok": False, "error": texto})
+
+    def host_valido(self):
+        host = (self.headers.get("Host") or "").rsplit(":", 1)[0].strip("[]")
+        return host in HOSTS_PERMITIDOS
+
+    def origen_valido(self):
+        origen = self.headers.get("Origin")
+        puerto = str(self.server.server_address[1])
+        return origen is None or origen in {"http://" + h + ":" + puerto for h in HOSTS_PERMITIDOS}
+
+    def clave_valida(self):
+        return hmac.compare_digest((self.headers.get("X-Oficina-Clave") or "").encode("utf-8"), CLAVE.encode("utf-8"))
+
     def do_GET(self):
-        host = (self.headers.get("Host") or "").split(":")[0].strip("[]")
-        if host not in HOSTS_PERMITIDOS:
-            self.responder(403, "Solo acceso local.", "text/plain; charset=utf-8")
+        if not self.host_valido():
+            self.rechazar(403, "Solo acceso local.")
             return
-        ruta = self.path.split("?")[0]
+        ruta, _, consulta = self.path.partition("?")
+        try:
+            if ruta.startswith("/api/"):
+                self.leer_api(ruta, urllib.parse.parse_qs(consulta))
+                return
+            modulo = MODULOS.match(ruta)
+            nombre, tipo = ARCHIVOS.get(ruta) or ((modulo.group(1), "application/javascript; charset=utf-8") if modulo else (None, None))
+            if not nombre or not os.path.isfile(os.path.join(AQUI, nombre)):
+                self.responder(404, "No encontrado.", "text/plain; charset=utf-8")
+                return
+            with open(os.path.join(AQUI, nombre), "rb") as archivo:
+                contenido = archivo.read()
+            if nombre == "index.html":
+                contenido = contenido.replace(b"__CLAVE__", CLAVE.encode("ascii"))
+            self.responder(200, contenido, tipo)
+        except (BrokenPipeError, ConnectionError):
+            self.close_connection = True
+
+    def leer_api(self, ruta, consulta):
         if ruta == "/api/estado":
             try:
-                self.responder(200, json.dumps(construir_estado(), ensure_ascii=False), "application/json; charset=utf-8")
+                self.responder_json(200, construir_estado())
+            except (BrokenPipeError, ConnectionError):
+                raise
             except Exception as error:
-                self.responder(500, json.dumps({"error": str(error)[:200]}), "application/json; charset=utf-8")
+                self.responder_json(500, {"error": str(error)[:200]})
             return
-        if ruta in ARCHIVOS:
-            nombre, tipo = ARCHIVOS[ruta]
-            with open(os.path.join(AQUI, nombre), "rb") as archivo:
-                self.responder(200, archivo.read(), tipo)
+        if not self.origen_valido() or not self.clave_valida():
+            self.rechazar(403, "Vuelve a cargar la página de La Oficina.")
             return
-        self.responder(404, "No encontrado.", "text/plain; charset=utf-8")
+        motor = CHAT["motor"]
+        if ruta == "/api/chat":
+            desde = (consulta.get("desde") or ["0"])[0]
+            self.responder_json(200, motor.esperar((consulta.get("conversacion") or [""])[0], int(desde) if desde.isdigit() else 0,
+                                                   (consulta.get("estado") or [""])[0]))
+        elif ruta == "/api/chat/sesiones":
+            self.responder_json(200, {"ok": True, "sesiones": motor.sesiones()})
+        elif ruta == "/api/comandos":
+            self.responder_json(200, {"ok": True, "comandos": comandos()})
+        else:
+            self.responder_json(404, {"ok": False, "error": "No encontrado."})
+
+    def do_POST(self):
+        tipo = (self.headers.get("Content-Type") or "").split(";")[0].strip().lower()
+        largo = self.headers.get("Content-Length") or ""
+        cabe = largo.isdigit() and int(largo) <= LIMITE_CUERPO
+        cuerpo = self.rfile.read(int(largo)) if cabe else b""
+        if not self.host_valido() or not self.origen_valido() or not self.clave_valida():
+            self.rechazar(403, "Vuelve a cargar la página de La Oficina.")
+            return
+        if tipo != "application/json" or not cabe:
+            self.rechazar(400, "Petición no válida.")
+            return
+        try:
+            datos = json.loads(cuerpo.decode("utf-8"))
+        except ValueError:
+            datos = None
+        if not isinstance(datos, dict):
+            self.rechazar(400, "Petición no válida.")
+            return
+        motor = CHAT["motor"]
+        acciones = {
+            "/api/chat/enviar": lambda: motor.enviar(datos.get("texto")),
+            "/api/chat/permiso": lambda: motor.decidir(str(datos.get("id")), datos.get("decision"), datos.get("mensaje")),
+            "/api/chat/pregunta": lambda: motor.responder_pregunta(str(datos.get("id")), datos.get("respuestas")),
+            "/api/chat/detener": motor.detener,
+            "/api/chat/nueva": motor.nueva,
+            "/api/chat/abrir": lambda: motor.abrir(datos.get("sesion")),
+            "/api/chat/claude": motor.abrir_en_claude,
+        }
+        accion = acciones.get(self.path)
+        if not accion:
+            self.responder_json(404, {"ok": False, "error": "No encontrado."})
+            return
+        try:
+            bien, error = accion()
+            self.responder_json(200 if bien else 409, {"ok": bien, "error": error})
+        except (BrokenPipeError, ConnectionError):
+            self.close_connection = True
+        except Exception as error:
+            self.responder_json(500, {"ok": False, "error": str(error)[:200]})
 
 
 class Servidor(socketserver.ThreadingMixIn, http.server.HTTPServer):
     daemon_threads = True
-    allow_reuse_address = True
+    allow_reuse_address = os.name != "nt"
 
 
 def main():
@@ -208,6 +342,7 @@ def main():
     except OSError:
         print("El puerto " + str(puerto) + " está ocupado. Quizá la Oficina ya está abierta: http://127.0.0.1:" + str(puerto))
         return 1
+    CHAT["motor"] = chat.Chat(RAIZ, configuracion)
     direccion = "http://127.0.0.1:" + str(puerto)
     print("La Oficina está abierta en " + direccion + " (Ctrl+C para cerrarla)")
     sys.stdout.flush()
@@ -217,6 +352,7 @@ def main():
         servidor.serve_forever()
     except KeyboardInterrupt:
         pass
+    CHAT["motor"].cerrar()
     return 0
 
 
