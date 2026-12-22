@@ -4,7 +4,7 @@
                                        PERSONA (aprueba, califica, reanuda)
                                                    │
                                      ┌─────────────┴─────────────┐
-                                     │        ORQUESTADOR        │  modelo más alto, esfuerzo máximo
+                                     │        ORQUESTADOR        │  Opus 5.6, esfuerzo alto     
                                      │     (sesión principal)    │  reparte, conecta y reporta
                                      └─────────────┬─────────────┘
     ┌──────────────┬──────────────┬────────────────┼───────────────┬──────────────┐

@@ -13,7 +13,7 @@ Una persona aprueba siempre lo importante.
 ```
                               PERSONA (aprueba, califica, reanuda)
                                             │
-                                      ORQUESTADOR  (modelo más alto, esfuerzo máximo)
+                                      ORQUESTADOR  (Opus 5.6, esfuerzo alto)
    ┌─────────────┬─────────────┬────────────┼────────────┬──────────────┬──────────────┐
 ARQUITECTURA  DESARROLLO      BUGS        NORMAS      MEJORA CONTINUA   SEGURIDAD
 el mapa por   construir     detectar y    la ley del  feedback loop     límites duros,
@@ -161,7 +161,7 @@ equipo-agentes/
   - los verificadores de normas y mapa;
   - las métricas y La Oficina.
   El instalador lo revisa.
-- Acceso al modelo **Fable** para el orquestador. Si tu plan no lo tiene, cambia `model: fable` por `model: opus` en `.claude/agents/orquestador.md`.
+- Acceso a **Opus 5.6** para el orquestador (`model: claude-opus-5-6`, `effort: high` en `.claude/agents/orquestador.md`).
 - Recomendado: tests automáticos en el proyecto. Sin ellos, el Reproductor queda BLOQUEADO.
 
 ## Instalar en un proyecto
@@ -230,5 +230,5 @@ Es un falso positivo. Se ajusta la regla con aprobación: en Seguridad con `/seg
 No. Solo escucha en `127.0.0.1`, solo lee archivos del proyecto y no tiene ninguna acción que cambie algo.
 
 **¿El orquestador gasta mucho?**
-Usa el modelo y el esfuerzo más altos, como pediste. Los demás agentes usan modelos y esfuerzos según su rol.
+Usa Opus 5.6 con esfuerzo alto. Los demás agentes usan modelos y esfuerzos según su rol.
 El tablero muestra los tokens por agente. Si pones `precio_por_millon_tokens` en `equipo/metricas/config.json`, también estima el costo.

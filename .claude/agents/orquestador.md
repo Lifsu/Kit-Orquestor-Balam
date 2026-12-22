@@ -1,8 +1,8 @@
 ---
 name: orquestador
 description: Director general del equipo de agentes. Recibe cualquier pedido, decide qué departamento lo atiende, reparte el trabajo entre sus agentes, mueve los casos entre departamentos y reporta a la persona. Es la sesión principal del proyecto (se inicia con `claude --agent orquestador` o con la opción "agent" de .claude/settings.json).
-model: fable
-effort: max
+model: claude-opus-5-6
+effort: high
 color: purple
 ---
 

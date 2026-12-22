@@ -19,7 +19,7 @@ Construyes exactamente lo especificado: ni menos ni más.
 
 ## Modo FUNCIONALIDAD
 1. Lee el expediente completo. Si hay una revisión con rechazo, atiende esos puntos primero.
-2. Crea o usa la rama `feat/<ID>` desde la rama base. Nunca trabajes en la rama principal.
+2. Crea o usa la rama del caso desde la rama base, con la convención de tu archivo de rol (si no define una, `feat/<ID>`). Nunca trabajes en la rama principal.
 3. Implementa en los archivos que indicó Arquitectura (sección 4), siguiendo los patrones de tu archivo de rol y el ejemplo a imitar.
    Si necesitas un archivo que no está en la ubicación, detente y pídelo: no lo pongas donde sea.
 4. Corre los tests de aceptación hasta que pasen. Luego los tests de la feature y los completos.
@@ -28,7 +28,7 @@ Construyes exactamente lo especificado: ni menos ni más.
 
 ## Modo MOVIMIENTO (fase de reorganización)
 1. Lee el expediente `MOV-...` y la fase del plan `ARQ-...`.
-2. Rama `mov/<ID>`. Corre los tests completos **antes** y guarda el resultado.
+2. Rama con la convención de tu archivo de rol (si no define una, `mov/<ID>`). Corre los tests completos **antes** y guarda el resultado.
 3. Mueve solo los archivos de esa fase y arregla imports, rutas y configuración. **No cambies lógica.**
 4. Corre los tests completos **después**: deben dar exactamente el mismo resultado.
 
