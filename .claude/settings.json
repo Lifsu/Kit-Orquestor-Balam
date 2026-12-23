@@ -1,5 +1,6 @@
 {
   "agent": "orquestador",
+  "effortLevel": "high",
   "permissions": {
     "deny": [
       "Read(./.env)",

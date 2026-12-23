@@ -47,6 +47,9 @@ def combinar(actual, kit, ajustar=False):
     if "agent" not in actual and kit.get("agent"):
         actual["agent"] = kit["agent"]
         cambios.append("agent = " + kit["agent"])
+    if "effortLevel" not in actual and kit.get("effortLevel"):
+        actual["effortLevel"] = kit["effortLevel"]
+        cambios.append("effortLevel = " + kit["effortLevel"])
     permisos_kit = kit.get("permissions") or {}
     permisos = actual.setdefault("permissions", {})
     for tipo in ("deny", "ask", "allow"):

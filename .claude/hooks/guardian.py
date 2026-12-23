@@ -19,6 +19,8 @@ ESCRITURA = {"Edit", "Write", "MultiEdit", "NotebookEdit"}
 LECTURA_SEGURA = {"Read", "Glob", "Grep", "LS"}
 CONSOLA = {"Bash", "PowerShell"}
 HERRAMIENTAS_AGENTE = {"Agent", "Task"}
+CHAT_OFICINA = re.compile(r"/api/chat\b|X-Oficina-Clave", re.I)
+ZONAS_OFICINA = [".claude/oficina/**", "equipo/oficina.json"]
 ESCANEAR = {"Read", "WebFetch", "WebSearch", "Grep"} | CONSOLA
 VERBOS_ESCRITURA = re.compile(
     r"(\brm\b|\bmv\b|\bcp\b|\bdel\b|\bren\b|\brmdir\b|\brd\b|\btruncate\b|\bln\b|\bsed\s+-i|\bperl\s+-[a-z]*i|\btee\b"
@@ -161,18 +163,20 @@ def decidir(config, herramienta, entrada, pausado):
         if rel:
             if coincide(rel, config.get("zonas_prohibidas", [])):
                 return "deny", "Zona prohibida (" + rel + "). Ningun agente la modifica; si hace falta, escala a una persona."
-            if coincide(rel, config.get("zonas_con_aprobacion", [])):
+            if coincide(rel, config.get("zonas_con_aprobacion", []) + ZONAS_OFICINA):
                 return "ask", "Cambio a un archivo que gobierna al equipo (" + rel + "). Requiere aprobacion de una persona."
 
     if herramienta in CONSOLA:
         comando = str(entrada.get("command", ""))
+        if CHAT_OFICINA.search(comando):
+            return "deny", "El chat de La Oficina lo usa solo una persona: ningun agente escribe en el ni contesta sus permisos."
         for patron in config.get("comandos_prohibidos", []):
             if re.search(patron, comando):
                 return "deny", "Comando prohibido por seguridad: coincide con '" + patron + "'."
         for nucleo in nucleos(config.get("zonas_prohibidas", [])):
             if modifica(comando, nucleo):
                 return "deny", "El comando modifica una zona prohibida (" + nucleo + ")."
-        for nucleo in nucleos(config.get("zonas_con_aprobacion", [])):
+        for nucleo in nucleos(config.get("zonas_con_aprobacion", []) + ZONAS_OFICINA):
             if modifica(comando, nucleo):
                 return "ask", "El comando modifica un archivo que gobierna al equipo (" + nucleo + "). Requiere aprobacion de una persona."
         for patron in config.get("comandos_con_aprobacion", []):
@@ -308,6 +312,11 @@ CASOS_PRUEBA = [
     ("Borrado recursivo por PowerShell", "PowerShell", {"command": "Remove-Item -Recurse -Force build"}, False, "ask"),
     ("Descartar todos los cambios", "Bash", {"command": "git checkout -- ."}, False, "ask"),
     ("Correr tests", "Bash", {"command": "pytest -q"}, False, "allow"),
+    ("Aprobarse un permiso por el chat de La Oficina", "Bash", {"command": "curl -X POST http://127.0.0.1:8787/api/chat/permiso -d '{}'"}, False, "deny"),
+    ("Usar la clave de La Oficina desde PowerShell", "PowerShell", {"command": "Invoke-RestMethod $u -Method Post -Headers @{'X-Oficina-Clave'=$k}"}, False, "deny"),
+    ("Cambiar el codigo de La Oficina", "Edit", {"file_path": ".claude/oficina/chat.py", "old_string": "a", "new_string": "b"}, False, "ask"),
+    ("Cambiar los permisos del chat", "Edit", {"file_path": "equipo/oficina.json", "old_string": "a", "new_string": "b"}, False, "ask"),
+    ("Abrir La Oficina", "Bash", {"command": "python .claude/oficina/servidor.py --abrir"}, False, "allow"),
     ("Editar en pausa", "Edit", {"file_path": "src/app.py", "old_string": "a", "new_string": "b"}, True, "deny"),
     ("Leer en pausa", "Read", {"file_path": "src/app.py"}, True, "allow"),
     ("Leer .env en pausa", "Read", {"file_path": ".env"}, True, "deny"),

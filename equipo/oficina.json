@@ -1,6 +1,7 @@
 {
   "version": 1,
   "puerto": 8765,
+  "chat": { "activo": true, "modelo": null, "modo_permisos": "manual" },
   "departamentos": {
     "direccion": { "nombre": "Dirección", "color": "#D85A30", "oscuro": "#993C1D", "piso": "#FAECE7" },
     "arquitectura": { "color": "#1D9E75", "oscuro": "#0F6E56", "piso": "#E1F5EE" },
@@ -10,6 +11,7 @@
     "mejora": { "color": "#D4537E", "oscuro": "#993556", "piso": "#FBEAF0" },
     "seguridad": { "color": "#E24B4A", "oscuro": "#A32D2D", "piso": "#FCEBEB" }
   },
+  "nombres": { "arq-cartografo": "cartógrafo", "bugs-vigia": "vigía", "seg-guardian": "guardián" },
   "accesorios": {
     "orquestador": "corona",
     "arq-cartografo": "mapa",

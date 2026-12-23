@@ -45,7 +45,7 @@ Crea los casos de prueba base de cada agente nuevo en `equipo/departamentos/mejo
 - Agrega el departamento a la tabla "Departamentos" de `equipo/ORGANIGRAMA.md` (Estado: Activo), sus filas a la **Tabla de enrutamiento** (así el orquestador sabe cuándo usarlo), su prefijo de expediente a la tabla "Estados de los expedientes", sus flujos con otros departamentos y la sección 7 de `equipo/PROYECTO.md`.
 - Agrega sus flujos con otros departamentos también a la sección "Flujos entre departamentos" de `.claude/agents/orquestador.md`, para que sepa moverlos.
 - Di al usuario que corra `/iniciar-equipo` para configurarlo en este proyecto.
-- En `equipo/oficina.json`:
+- En `equipo/oficina.json` (pide aprobación de la persona, porque ahí también se configura el chat):
   - asígnale al departamento el primer color de `paleta_libre` y quítalo de esa lista;
   - asigna a cada agente nuevo un accesorio de `catalogo_accesorios` que no use otro rol del mismo departamento.
   Así aparece en La Oficina con identidad propia.

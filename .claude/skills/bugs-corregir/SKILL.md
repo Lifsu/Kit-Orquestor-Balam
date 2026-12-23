@@ -27,7 +27,7 @@ Pega su texto en la sección 4 del expediente.
 Si recomienda ESCALAR (riesgo alto o zona prohibida): `Estado: ESCALADO`, explica y **detente**.
 
 ## 4. Corregir → agente `bugs-desarrollador`
-Pásale el ID del expediente. Trabaja en la rama `fix/<ID>`.
+Pásale el ID del expediente. Trabaja en la rama que indica la convención de su archivo de rol (si no define una, `fix/<ID>`).
 
 ## 5. Revisar → agente `bugs-revisor`
 Pega su texto en la sección 6.
