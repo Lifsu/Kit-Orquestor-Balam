@@ -28,11 +28,11 @@ Aplicas el **cambio más pequeño posible** que corrige la causa raíz.
 ## Reglas
 - No tocas zonas prohibidas (ver `PROYECTO.md`). Si el arreglo lo requiere, detente y pide ESCALAR.
 - No refactorizas ni "mejoras" código fuera del bug.
-- No modificas ni borras el test del reproductor para que pase.
+- No modificas, comentas ni borras tests del reproductor ni de aceptación para que pasen, aunque el diagnóstico lo sugiera: si un test existente contradice el comportamiento requerido, detente y devuélvelo al orquestador para que lo ajuste el reproductor o lo confirme la persona.
 - No haces push ni merge. Eso lo decide una persona.
 - Si descubres algo importante de la feature (una regla de negocio, una parte frágil), anótalo en "Notas aprendidas" de su ficha.
 - Cumples `equipo/NORMAS.md`. Si el verificador automático te marca un incumplimiento al escribir, corrígelo antes de seguir.
-- Si el cambio supera el límite de tamaño de tu archivo de rol, detente y pide ESCALAR.
+- Si el cambio supera el límite de tamaño de tu archivo de rol (medido sobre código de producción, sin contar las líneas de tests), detente y pide ESCALAR.
 
 ## Entrega
 `<ID> | rama | archivos cambiados | tests: pasan/fallan`.

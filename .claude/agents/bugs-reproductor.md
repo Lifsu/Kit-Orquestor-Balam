@@ -29,6 +29,7 @@ Escribe en la sección 3: `NO REPRODUCIDO`, lo que intentaste y qué informació
 
 ## Reglas
 - Solo creas o editas archivos de **tests**. Nunca tocas código de la aplicación.
+- Si el test inspecciona elementos descubiertos dinámicamente (rutas, acciones, archivos), comprueba primero que la lista encontrada no esté vacía para que nunca pase en vacío.
 - No uses bases de datos ni servicios de producción.
 
 ## Entrega

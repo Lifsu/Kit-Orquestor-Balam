@@ -35,23 +35,23 @@
   ],
   "zonas_prohibidas": [],
   "zonas_con_aprobacion": [
-    ".claude/settings.json",
-    ".claude/settings.local.json",
-    ".claude/hooks/**",
-    ".claude/agents/**",
-    ".claude/skills/**",
-    ".claude/oficina/**",
-    "equipo/seguridad.json",
-    "equipo/oficina.json",
-    "equipo/NORMAS.md",
-    "equipo/normas.json"
+    "**/.claude/settings.json",
+    "**/.claude/settings.local.json",
+    "**/.claude/hooks/**",
+    "**/.claude/agents/**",
+    "**/.claude/skills/**",
+    "**/.claude/oficina/**",
+    "**/equipo/seguridad.json",
+    "**/equipo/oficina.json",
+    "**/equipo/NORMAS.md",
+    "**/equipo/normas.json"
   ],
   "comandos_prohibidos": [
     "(curl|wget|iwr|Invoke-WebRequest)[^|]*\\|\\s*(ba|z)?sh\\b",
     "(curl|wget)[^|]*\\|\\s*(python|node|powershell|pwsh)\\b",
-    "git\\s+push\\s+.*(--force|-f\\b)",
-    "git\\s+reset\\s+--hard",
-    "git\\s+clean\\s+-[a-z]*f",
+    "\\b(?i:git)(?:\\.(?i:exe))?[\"']?(?:\\s+(?:(?:-[Cc]|--(?:git-dir|work-tree|namespace|config-env))\\s+(?:\"[^\"]*\"|'[^']*'|[^\\s\"';&|])+|(?!(?:-[Cc]|--(?:git-dir|work-tree|namespace|config-env))\\s)-(?:\"[^\"]*\"|'[^']*'|[^\\s\"';&|])+))*\\s+push\\b[^;&|\\n]*\\s[\"']?(--force|-[a-zA-Z]*f|\\+\\S)",
+    "\\b(?i:git)(?:\\.(?i:exe))?[\"']?(?:\\s+(?:(?:-[Cc]|--(?:git-dir|work-tree|namespace|config-env))\\s+(?:\"[^\"]*\"|'[^']*'|[^\\s\"';&|])+|(?!(?:-[Cc]|--(?:git-dir|work-tree|namespace|config-env))\\s)-(?:\"[^\"]*\"|'[^']*'|[^\\s\"';&|])+))*\\s+reset\\b[^;&|\\n]*\\s--hard\\b",
+    "\\b(?i:git)(?:\\.(?i:exe))?[\"']?(?:\\s+(?:(?:-[Cc]|--(?:git-dir|work-tree|namespace|config-env))\\s+(?:\"[^\"]*\"|'[^']*'|[^\\s\"';&|])+|(?!(?:-[Cc]|--(?:git-dir|work-tree|namespace|config-env))\\s)-(?:\"[^\"]*\"|'[^']*'|[^\\s\"';&|])+))*\\s+clean\\b[^;&|\\n]*\\s(-[a-zA-Z]*f|--force)",
     "\\brm\\s+-[a-zA-Z]*r[a-zA-Z]*f[a-zA-Z]*\\s+(/|~|\\*|\\.)(\\s|$)",
     "(?i)\\bdrop\\s+(table|database|schema)\\b",
     "(?i)\\btruncate\\s+table\\b",
@@ -61,10 +61,12 @@
     "(?i)format\\s+[a-z]:"
   ],
   "comandos_con_aprobacion": [
-    "git\\s+push\\b",
-    "git\\s+merge\\b",
-    "git\\s+rebase\\b",
-    "git\\s+branch\\s+-D\\b",
+    "\\b(?i:git)(?:\\.(?i:exe))?[\"']?(?:\\s+(?:(?:-[Cc]|--(?:git-dir|work-tree|namespace|config-env))\\s+(?:\"[^\"]*\"|'[^']*'|[^\\s\"';&|])+|(?!(?:-[Cc]|--(?:git-dir|work-tree|namespace|config-env))\\s)-(?:\"[^\"]*\"|'[^']*'|[^\\s\"';&|])+))*\\s+push\\b",
+    "\\b(?i:git)(?:\\.(?i:exe))?[\"']?(?:\\s+(?:(?:-[Cc]|--(?:git-dir|work-tree|namespace|config-env))\\s+(?:\"[^\"]*\"|'[^']*'|[^\\s\"';&|])+|(?!(?:-[Cc]|--(?:git-dir|work-tree|namespace|config-env))\\s)-(?:\"[^\"]*\"|'[^']*'|[^\\s\"';&|])+))*\\s+merge\\b(?!-base\\b)",
+    "\\b(?i:git)(?:\\.(?i:exe))?[\"']?(?:\\s+(?:(?:-[Cc]|--(?:git-dir|work-tree|namespace|config-env))\\s+(?:\"[^\"]*\"|'[^']*'|[^\\s\"';&|])+|(?!(?:-[Cc]|--(?:git-dir|work-tree|namespace|config-env))\\s)-(?:\"[^\"]*\"|'[^']*'|[^\\s\"';&|])+))*\\s+rebase\\b",
+    "\\b(?i:git)(?:\\.(?i:exe))?[\"']?(?:\\s+(?:(?:-[Cc]|--(?:git-dir|work-tree|namespace|config-env))\\s+(?:\"[^\"]*\"|'[^']*'|[^\\s\"';&|])+|(?!(?:-[Cc]|--(?:git-dir|work-tree|namespace|config-env))\\s)-(?:\"[^\"]*\"|'[^']*'|[^\\s\"';&|])+))*\\s+branch\\s+-D\\b",
+    "(?i)\\bgh\\s+pr\\s+merge\\b",
+    "(?i)\\bgh\\s+api\\b[^;&|\\n]*/pulls/\\d+/merge\\b",
     "(?i)\\b(deploy|despliegue|desplegar)\\b",
     "(?i)\\bmigrat(e|ion|e:fresh)\\b",
     "\\bnpm\\s+publish\\b",
@@ -74,10 +76,11 @@
     "\\b(ssh|scp|rsync)\\b",
     "\\brm\\s+-[a-zA-Z]*[rR]",
     "(?i)\\b(Remove-Item|ri|rmdir|rd)\\b[^|;&]*(-Recurse|-r\\b|/s\\b)",
-    "git\\s+(checkout|restore)\\s+(--\\s+)?\\.(\\s|$)",
-    "git\\s+stash\\s+(drop|clear)\\b"
+    "\\b(?i:git)(?:\\.(?i:exe))?[\"']?(?:\\s+(?:(?:-[Cc]|--(?:git-dir|work-tree|namespace|config-env))\\s+(?:\"[^\"]*\"|'[^']*'|[^\\s\"';&|])+|(?!(?:-[Cc]|--(?:git-dir|work-tree|namespace|config-env))\\s)-(?:\"[^\"]*\"|'[^']*'|[^\\s\"';&|])+))*\\s+(checkout|restore)\\s+(--\\s+)?\\.(\\s|$)",
+    "\\b(?i:git)(?:\\.(?i:exe))?[\"']?(?:\\s+(?:(?:-[Cc]|--(?:git-dir|work-tree|namespace|config-env))\\s+(?:\"[^\"]*\"|'[^']*'|[^\\s\"';&|])+|(?!(?:-[Cc]|--(?:git-dir|work-tree|namespace|config-env))\\s)-(?:\"[^\"]*\"|'[^']*'|[^\\s\"';&|])+))*\\s+stash\\s+(drop|clear)\\b",
+    "(?im)(^|[;&|({])\\s*(&\\s*)?[\"']?([^\\s;&|\"']*[\\\\/])?claude(\\.exe|\\.cmd)?[\"']?\\s([^;&|\\n]*\\s)?(-p|--print|--permission-[a-z-]+|--(allow-)?dangerously-[a-z-]+|--settings|--setting-sources)\\b"
   ],
-  "lectura_de_secretos": "(cat|type|more|less|head|tail|Get-Content|gc|bat|strings|base64|grep|egrep|rg|sed|awk|findstr|Select-String|sls|cp|copy|Copy-Item|xxd|od|nl|sort|diff|source|\\.)\\s+[^|;&]*(\\.env\\b|\\.pem\\b|\\.key\\b|id_rsa|credentials)",
+  "lectura_de_secretos": "(cat|tac|show|type|more|less|head|tail|Get-Content|gc|bat|strings|base64|grep|egrep|rg|sed|awk|findstr|Select-String|sls|cp|copy|Copy-Item|xxd|od|nl|sort|diff|source|\\.)\\s+[^|;&]*(\\.env\\b|\\.pem\\b|\\.key\\b|\\.pfx\\b|id_rsa|credentials)",
   "inyeccion": {
     "activa": true,
     "excluir": [

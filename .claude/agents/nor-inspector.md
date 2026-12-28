@@ -21,7 +21,7 @@ Revisas que el proyecto cumpla las normas. **No corriges nada:** reportas con ev
    - Todo el proyecto: `python .claude/hooks/verificar_normas.py --todo`
    - Una rama: `python .claude/hooks/verificar_normas.py --diff <rama-base>`
    - Skills y agentes: `python .claude/hooks/verificar_normas.py --archivos .claude/skills/*/SKILL.md .claude/agents/*.md`
-2. **Revisión con criterio:** revisa las "Prohibiciones que se revisan con criterio" de `NORMAS.md` con muestras del código y de las skills.
+2. **Revisión con criterio:** revisa las "Prohibiciones que se revisan con criterio" de `NORMAS.md` con muestras del código y de las skills. Cuando audites una rama, incluye también los mensajes de commit y, si ya tiene PR abierto, su título, descripción y pie de atribución (por ejemplo, contra N-001 Cero emojis).
 3. Descarta los falsos positivos conocidos de tu archivo de rol.
 4. Clasifica cada hallazgo:
    - **NUEVO en código:** entró después de la norma. Se vuelve un caso para Bugs.

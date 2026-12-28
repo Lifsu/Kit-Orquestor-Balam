@@ -18,18 +18,24 @@ SECRETOS = [
     re.compile(r"gh[pousr]_[A-Za-z0-9]{20,}"),
     re.compile(r"AKIA[0-9A-Z]{16}"),
     re.compile(r"(?i)(password|passwd|pwd|secret|token|api[_-]?key)\s*[=:]\s*\S+"),
-    re.compile(r"[A-Za-z0-9+=_-]{40,}"),
 ]
+TOKEN_LARGO = re.compile(r"[A-Za-z0-9+=_-]{40,}")
 
 
 def ahora():
     return datetime.datetime.now().isoformat(timespec="seconds")
 
 
+def ocultar_token(coincidencia):
+    valor = coincidencia.group(0)
+    return valor if CASO.fullmatch(valor) else "[oculto]"
+
+
 def limpiar(texto, largo=160):
     resultado = str(texto or "")
     for patron in SECRETOS:
         resultado = patron.sub("[oculto]", resultado)
+    resultado = TOKEN_LARGO.sub(ocultar_token, resultado)
     return " ".join(resultado.split())[:largo]
 
 
@@ -48,14 +54,14 @@ class Candado:
 
     def __enter__(self):
         os.makedirs(CARPETA, exist_ok=True)
-        limite = time.time() + 2
+        limite = time.time() + 5
         while time.time() < limite:
             try:
                 descriptor = os.open(self.ruta, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
                 os.close(descriptor)
                 self.tomado = True
                 return self
-            except FileExistsError:
+            except (FileExistsError, PermissionError):
                 try:
                     if time.time() - os.path.getmtime(self.ruta) > 10:
                         os.remove(self.ruta)
@@ -123,10 +129,16 @@ def agente_actual(evento, sesion, activos):
     propio = evento.get("agent_type") or evento.get("agent_name")
     if propio:
         return propio, False
-    pila = activos.get(sesion) or []
+    pila = [p for p in activos.get(sesion) or [] if not p.get("segundo_plano")]
     if pila:
         return pila[-1]["agente"], True
     return "orquestador", False
+
+
+def quitar_activo(activos, sesion, item, base):
+    activos[sesion].remove(item)
+    guardar_activos(activos)
+    escribir(dict(base, evento="agente_fin", agente=item["agente"], caso=item.get("caso"), detalle=""))
 
 
 def uso_de_transcripcion(ruta):
@@ -176,11 +188,13 @@ def limpiar_contadores_viejos():
 
 
 def registrar(evento):
+    transcripcion = {"Stop": "transcript_path", "SubagentStop": "agent_transcript_path"}.get(evento.get("hook_event_name"))
+    uso = uso_de_transcripcion(evento.get(transcripcion)) if transcripcion else None
     with Candado():
-        registrar_sin_candado(evento)
+        registrar_sin_candado(evento, uso)
 
 
-def registrar_sin_candado(evento):
+def registrar_sin_candado(evento, uso=None):
     nombre = evento.get("hook_event_name", "")
     sesion = str(evento.get("session_id", ""))[:12]
     base = {"ts": ahora(), "sesion": sesion}
@@ -201,15 +215,20 @@ def registrar_sin_candado(evento):
                       caso=buscar_caso(evento.get("prompt"))))
     elif nombre == "Stop":
         escribir(dict(base, evento="turno_fin", agente="orquestador", detalle="turno terminado"))
-        uso = uso_de_transcripcion(evento.get("transcript_path"))
         if uso:
             escribir(dict(base, evento="uso", agente="orquestador", tokens=uso))
     elif nombre == "SubagentStop":
         agente = evento.get("agent_type") or "subagente"
         escribir(dict(base, evento="subagente_fin", agente=agente, detalle=""))
-        uso = uso_de_transcripcion(evento.get("agent_transcript_path"))
         if uso:
             escribir(dict(base, evento="uso", agente=agente, tokens=uso))
+        pila = activos.get(sesion) or []
+        identificador = evento.get("agent_id")
+        terminado = next((p for p in pila if identificador and p.get("id_agente") == identificador), None)
+        if terminado is None:
+            terminado = next((p for p in pila if p["agente"] == agente and not p.get("id_agente")), None)
+        if terminado:
+            quitar_activo(activos, sesion, terminado, base)
     elif nombre == "Notification":
         escribir(dict(base, evento="espera", agente="orquestador", detalle=limpiar(evento.get("message"))))
     elif nombre == "PreToolUse":
@@ -234,13 +253,14 @@ def registrar_sin_candado(evento):
         if evento.get("tool_name") in HERRAMIENTAS_AGENTE:
             pila = activos.get(sesion) or []
             identificador = evento.get("tool_use_id")
-            terminado = next((p for p in reversed(pila) if p.get("id") == identificador), None)
-            if terminado is None and pila:
-                terminado = pila[-1]
-            if terminado:
-                pila.remove(terminado)
+            item = next((p for p in reversed(pila) if p.get("id") == identificador), None)
+            respuesta = evento.get("tool_response")
+            respuesta = respuesta if isinstance(respuesta, dict) else {}
+            if item and (respuesta.get("isAsync") or respuesta.get("status") == "async_launched"):
+                item.update({"segundo_plano": True, "id_agente": respuesta.get("agentId")})
                 guardar_activos(activos)
-                escribir(dict(base, evento="agente_fin", agente=terminado["agente"], caso=terminado.get("caso"), detalle=""))
+            elif item:
+                quitar_activo(activos, sesion, item, base)
 
 
 def resumen(cantidad):

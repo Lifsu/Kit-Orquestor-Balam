@@ -9,8 +9,7 @@ description: Abre La Oficina, la interfaz visual en vivo del equipo de agentes. 
 2. Inicia el servidor en segundo plano (no esperes a que termine; queda corriendo):
    `python .claude/oficina/servidor.py`
    Si dice que el puerto está ocupado, la Oficina probablemente ya está abierta: da la dirección y termina.
-3. Dale a la persona la dirección `http://127.0.0.1:8765` (o el puerto de `equipo/oficina.json`).
-   Si hay un navegador integrado disponible, ábrela ahí.
+3. Dale a la persona la dirección `http://127.0.0.1:8765` (o el puerto de `equipo/oficina.json`) para que la abra en su navegador (o usa `python .claude/oficina/servidor.py --abrir`). No accedas a esa dirección con herramientas del agente (`curl`, `WebFetch` ni navegadores controlados por el agente): el guardián la reserva a la persona.
 4. Explica en tres líneas:
    - color = departamento, accesorio = rol;
    - el estado se ve en la pantalla del escritorio y en el indicador: trabajando, espera, dormido o bloqueado;
@@ -21,7 +20,7 @@ description: Abre La Oficina, la interfaz visual en vivo del equipo de agentes. 
 - Solo escucha en `127.0.0.1`. La escena y los paneles solo leen archivos; lo único que actúa es el chat.
 - El chat abre una sesión real de Claude Code con el orquestador en este proyecto: consume el plan de la persona y pasa por los mismos hooks y permisos.
   Cada conversación queda guardada en Claude Code y se puede seguir con `claude --resume`.
-- Los permisos del chat los contesta solo la persona, en la página. Ningún agente llama a la API del chat ni usa su clave: el guardián lo bloquea.
+- Los permisos del chat los contesta solo la persona, en la página. Ningún agente abre la dirección de La Oficina, llama a la API del chat ni usa su clave: el guardián lo bloquea.
 - El chat se configura en `equipo/oficina.json`, bloque `chat`: `activo`, `modelo` (`null` usa el del orquestador) y `modo_permisos` (`manual`, `acceptEdits` o `plan`; cualquier otro valor se trata como `manual`).
 - Para una presentación, `http://127.0.0.1:8765/?demo=1` muestra al equipo trabajando con datos inventados y lo dice en la barra. El chat sigue siendo real.
 - La Oficina se arma sola con las carpetas de `equipo/departamentos/` y los agentes de `.claude/agents/`.

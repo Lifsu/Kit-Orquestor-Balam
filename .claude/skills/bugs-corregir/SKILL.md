@@ -37,7 +37,7 @@ Pega su texto en la sección 6.
 ## 6. Entregar a una persona
 1. `Estado: APROBADO` en el expediente (espera la decisión de la persona).
 2. Muestra al usuario: resumen del bug, causa raíz, cambio, resultado de tests, rama y enlace al expediente.
-3. Pregunta si quiere que hagas push de la rama y abras el PR. **Nunca hagas merge.**
+3. Pregunta si quiere que hagas push de la rama y abras el PR (respetando `equipo/NORMAS.md`, sin emojis en el pie si N-001 está activa, y el formato de `equipo/PROYECTO.md`). **Nunca hagas merge.**
 
 ## 7. Cerrar
 Cuando la persona decide (PR abierto, merge hecho por ella o corrección descartada):

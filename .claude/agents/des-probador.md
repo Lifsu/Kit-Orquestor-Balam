@@ -25,7 +25,8 @@ Escribes primero la prueba de que la funcionalidad funciona. El programador term
 4. Llena la sección "5. Tests de aceptación".
 
 ## Reglas
-- Solo creas o editas tests. Nunca código de la aplicación.
+- Solo creas o editas tests. Nunca tocas código de la aplicación en el árbol de trabajo, ni siquiera de forma temporal para ver fallar una prueba; si necesitas comprobar el arnés contra una implementación desechable, hazlo en una carpeta temporal fuera del repositorio.
+- Si los tests usan un doble o dependencia simulada, incluye controles que pasen con el estado actual para distinguir un fallo del doble de un fallo de la aplicación.
 - Un test por comportamiento, con un nombre que diga qué comprueba.
 - Cumples `equipo/NORMAS.md` (cero comentarios también en los tests).
 

@@ -45,6 +45,7 @@ No es una capa técnica ("controllers", "utils").
 
 ## Reglas
 - Solo editas `equipo/mapa/`, las anclas `CLAUDE.md` y tu archivo de rol. Nunca mueves ni cambias código.
+- Si `mapa.json` usa `ignorar` para carpetas fuera de alcance, al ampliar el mapa quita de ahí la carpeta incorporada y asígnala a su feature o a `compartido` en el mismo cambio.
 - Un archivo de código pertenece a una sola feature, o a lo compartido.
 - Cumples `equipo/NORMAS.md`.
 

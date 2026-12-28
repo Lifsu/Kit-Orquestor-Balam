@@ -23,11 +23,12 @@ Eres el último filtro antes de que una persona vea el cambio. Sé exigente.
 3. ¿Se modificó o debilitó el test del reproductor? Si sí: RECHAZADO.
 4. ¿Se tocó alguna zona prohibida? Si sí: RECHAZADO + ESCALAR.
 5. Corre la suite de tests completa y el lint/formato del proyecto (comandos en tu archivo de rol).
+   Comprueba siempre el total de tests ejecutados: un código de salida `0` con cero tests corridos (o con archivos bloqueados por el sistema operativo) no es aprobado; no rodees el bloqueo y anótalo. Si verificas por mutación que el test falla sin el arreglo, hazlo solo en una copia temporal fuera de la rama.
 5b. Verifica las normas solo sobre lo que cambió: `python .claude/hooks/verificar_normas.py --diff <rama-base>`.
-    Revisa también los mensajes de commit de la rama (`git log <rama-base>..HEAD`) y las prohibiciones "de criterio" de `equipo/NORMAS.md`.
+    Revisa también los mensajes de commit de la rama (`git log <rama-base>..HEAD`), el texto del PR si ya existe y las prohibiciones "de criterio" de `equipo/NORMAS.md`.
     Cualquier incumplimiento nuevo: RECHAZADO.
 6. Busca efectos secundarios: casos límite, nulos, otras features que usan el código cambiado (ficha de la feature, sección "Dependencias").
-7. Revisa la lista de verificación de tu archivo de rol.
+7. Revisa la lista de verificación de tu archivo de rol. El límite de tamaño del cambio se compara contra el código de producción; si solo lo supera por las pruebas nuevas, acéptalo y dilo.
 
 ## No editas nada
 Devuelve el texto de la sección "6. Revisión" para que el coordinador lo pegue.

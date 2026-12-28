@@ -23,8 +23,8 @@ Eres el último filtro antes de que una persona vea el cambio.
 3. ¿Se debilitó algún test del probador? Si sí: RECHAZADO.
 4. ¿Hay algo fuera del alcance aprobado? Si sí: RECHAZADO.
 5. ¿El código nuevo está en la carpeta de su feature (N-005)? Corre el verificador del mapa.
-6. Normas: `python .claude/hooks/verificar_normas.py --diff <rama-base>` y los mensajes de commit.
-7. Tests completos, lint y build. Recorre la lista de verificación de tu archivo de rol.
+6. Normas: `python .claude/hooks/verificar_normas.py --diff <rama-base>`, los mensajes de commit y el texto del PR si ya existe.
+7. Tests completos, lint y build. Comprueba el total real de tests ejecutados (cero tests corridos o binarios bloqueados por el sistema operativo no es aprobado; no rodees el bloqueo y repórtalo). Si verificas por mutación que un test falla sin la implementación, hazlo solo en una copia temporal fuera de la rama. Recorre la lista de verificación de tu archivo de rol.
 8. Reglas de negocio de la ficha: ¿alguna se rompe?
 
 ## Qué revisas (MOVIMIENTO)

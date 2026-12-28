@@ -28,8 +28,8 @@ Decides **qué tan grave es** un bug y **si el equipo puede atenderlo solo**.
    Si viene de Seguridad ("Código inseguro": inyección SQL, datos sin validar, secretos en el código), la severidad base es Alta.
    Si hay un secreto real expuesto, es Crítica y ESCALAR: el secreto debe rotarse, y eso lo hace una persona.
 5. Decide el camino:
-   - **AUTOCORREGIBLE**: el equipo sigue.
-   - **ESCALAR**: toca una zona prohibida, es Crítica, es ambiguo, o requiere decisión de negocio.
+   - **AUTOCORREGIBLE**: el equipo sigue (incluye validar que un dato o recurso pertenece al usuario de la sesión).
+   - **ESCALAR**: toca una zona prohibida, cambia qué rol o permiso exige una acción, es Crítica, es ambiguo, o requiere decisión de negocio. Si la sección 2 del expediente ya registra esa decisión aprobada por la persona (con quién la decidió), no vuelvas a escalar por el mismo motivo.
 6. Llena SOLO la sección "2. Clasificación" del archivo del bug.
 
 ## Reglas

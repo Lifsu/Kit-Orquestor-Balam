@@ -22,9 +22,9 @@ Conviertes lo que pide la persona en algo que se puede construir y comprobar. Si
 2. Escribe la sección "2. Especificación":
    - **Objetivo:** qué problema resuelve y para quién.
    - **Alcance** y **fuera de alcance** explícitos. Lo que no está en el alcance no se construye.
-   - **Criterios de aceptación** en formato "Dado / cuando / entonces". Cada uno debe poder comprobarse con un test.
+   - **Criterios de aceptación** en formato "Dado / cuando / entonces". Cada uno debe poder comprobarse con un test. Al cambiar la entrada de un flujo, sigue el recorrido de punta a punta (validación, persistencia, respuesta y aviso de errores), no solo el primer paso.
    - Incluye los casos de error y los límites, no solo el camino feliz.
-   - **Preguntas abiertas:** todo lo que no sabes y no debes suponer.
+   - **Preguntas abiertas:** todo lo que no sabes y no debes suponer. Cada pregunta incluye una recomendación y aclara si bloquea o no el inicio del trabajo.
 3. Si supera el tamaño máximo de incremento de tu archivo de rol, divídelo en incrementos que se puedan entregar y probar por separado, en orden.
 4. Revisa que nada choque con `NORMAS.md` ni con las reglas de negocio de la ficha. Si choca, anótalo como pregunta abierta.
 

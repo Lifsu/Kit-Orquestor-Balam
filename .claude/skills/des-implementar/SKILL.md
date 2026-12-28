@@ -33,7 +33,7 @@ Pega el resultado en la sección 4 y pon `Estado: UBICADO`. Si crea una feature 
 
 ## 6. Entregar
 1. Muestra: qué se construyó, la tabla de criterios y tests, los archivos y la rama.
-2. Pregunta si hace push y abre el PR. **Nunca hagas merge.**
+2. Pregunta si hace push y abre el PR (respetando `equipo/NORMAS.md`, sin emojis en el pie si N-001 está activa, y el formato de `equipo/PROYECTO.md`). **Nunca hagas merge.**
 3. Corre `/arq-mapear` para registrar los archivos nuevos en el mapa y actualizar la ficha de la feature.
 4. Si el programador anotó bugs ajenos, abre los casos en Bugs. Si anotó sugerencias, muéstraselas a la persona.
 5. Cuando la persona decide, llena la sección 8, pon `Estado: ENTREGADO` (o `DESCARTADO`) y ofrece en una línea calificarlo (`/calificar`).
