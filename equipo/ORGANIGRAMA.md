@@ -122,7 +122,7 @@ Mejora ──(mejora instalada)────────────────�
 
 ## Reglas para TODOS los departamentos
 1. **Una persona aprueba** todo lo que sale del proyecto o cambia las reglas del juego: merge, push, despliegue, normas, skills.
-2. **El orquestador reparte; los agentes ejecutan su rol.** Los agentes de un departamento no llaman a otros agentes.
+2. **El orquestador dirige de principio a fin y usa al equipo en serio; los agentes ejecutan su rol.** Todo desarrollo o reparación pasa por todos los departamentos necesarios (ubicación, pruebas, código, revisión, normas, seguridad y mejora) para verificar el resultado y entrenar al equipo; el orquestador no edita código ni toma atajos por su cuenta, y los agentes de un departamento no llaman a otros agentes.
 3. **Permisos mínimos:** cada agente tiene solo las herramientas de su rol.
 4. **Un rol, una responsabilidad:** quien detecta no corrige, quien corrige no se aprueba a sí mismo y quien hace las reglas no las audita.
 5. **Primero el mapa:** antes de tocar código, se ubica la feature y se lee su ficha. Nadie busca a ciegas.
